@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import './App.css'
-import PdfConverter from './PdfConverter'
 import FileExtractor from './FileExtractor'
 import ImageConverter from './ImageConverter'
+
+const PdfConverter = lazy(() => import('./PdfConverter'))
 
 function useObjectUrl(file) {
   const [url, setUrl] = useState(null)
@@ -20,8 +21,8 @@ async function loadImageFromFile(file) {
   const url = URL.createObjectURL(file)
   try {
     const img = new Image()
-    img.src = url
     img.crossOrigin = 'anonymous'
+    img.src = url
     await img.decode()
     return img
   } finally {
@@ -31,8 +32,8 @@ async function loadImageFromFile(file) {
 
 async function loadImageFromUrl(url) {
   const img = new Image()
-  img.src = url
   img.crossOrigin = 'anonymous'
+  img.src = url
   await img.decode()
   return img
 }
@@ -217,7 +218,7 @@ function App() {
 
   // Watermark settings
   const [wmType, setWmType] = useState('text')
-  const [wmText, setWmText] = useState('TMT Waterlogo')
+  const [wmText, setWmText] = useState('© Watermark Studio')
   const [fontFamily, setFontFamily] = useState('Segoe UI, Arial, sans-serif')
   const [fontSize, setFontSize] = useState(48)
   const [fontWeight, setFontWeight] = useState('600')
@@ -332,8 +333,8 @@ function App() {
   return (
     <div className="container">
       <header>
-        <h1>TMT 工具集</h1>
-        <p>纯前端工具集合，不上传文件到服务器。</p>
+        <h1>纯前端隐私优先工具箱</h1>
+        <p>Privacy-First Watermark Studio · 所有处理均在浏览器本地完成，不上传文件到服务器。</p>
         <nav className="tab-nav">
           <button
             className={`tab-button ${activeTab === 'watermark' ? 'active' : ''}`}
@@ -388,7 +389,7 @@ function App() {
                       type="button"
                       className="preset-btn"
                       onClick={() => {
-                        setWmText('TMT Waterlogo')
+                        setWmText('© Watermark Studio')
                         setFontFamily('Segoe UI, Arial, sans-serif')
                         setFontSize(48)
                         setFontWeight('600')
@@ -462,9 +463,9 @@ function App() {
                       onChange={(e) => e.target.value && setWmText(e.target.value)}
                     >
                       <option value="">选择预设文字</option>
-                      <option value="TMT Waterlogo">TMT Waterlogo</option>
+                      <option value="© Watermark Studio">© Watermark Studio</option>
                       <option value="版权所有">版权所有</option>
-                      <option value="© 2024">© 2024</option>
+                      <option value="© 2026">© 2026</option>
                       <option value="机密文件">机密文件</option>
                       <option value="内部资料">内部资料</option>
                       <option value="样品展示">样品展示</option>
@@ -596,15 +597,15 @@ function App() {
                 </div>
                 {wmSource === 'preset' ? (
                   <div className="field">
-                    <label>选择预设 PNG</label>
+                    <label>选择预设水印图（SVG / PNG）</label>
                     <div className="preset-grid">
                       {presetImages.map((url) => (
-                        <button type="button" key={url} className={`preset ${wmPreset === url ? 'selected' : ''}`} onClick={() => setWmPreset(url)}>
-                          <img src={url} alt="预设" />
+                        <button type="button" key={url} className={`preset ${wmPreset === url ? 'selected' : ''}`} onClick={() => setWmPreset(url)} title={url.replace(/^\//, '')}>
+                          <img src={url} alt={url.replace(/^\//, '')} />
                         </button>
                       ))}
                     </div>
-                    <small>这些图片位于项目的 public 目录中，刷新后自动更新。</small>
+                    <small>支持将自定义 SVG / PNG 放入项目的 public 目录，构建或刷新后自动识别。</small>
                   </div>
                 ) : (
                   <div className="field"><label>选择水印图片</label><input type="file" accept="image/*" onChange={onChooseWatermarkImage} /></div>
@@ -676,7 +677,9 @@ function App() {
       )}
 
       {activeTab === 'pdf-converter' && (
-        <PdfConverter />
+        <Suspense fallback={<div className="placeholder">正在加载 PDF 转换模块...</div>}>
+          <PdfConverter />
+        </Suspense>
       )}
 
       {activeTab === 'file-extractor' && (
@@ -688,12 +691,12 @@ function App() {
       )}
 
       <footer>
-        <small>本工具为纯前端实现，图片不会上传到服务器。建议使用现代浏览器。</small>
+        <small>纯前端隐私优先工具箱 · Privacy-First Watermark Studio — 所有文件仅在浏览器本地处理，不会上传至任何服务器。</small>
         <div className="copyright">
           <small>
-            Copyright © 2025 - toomotoo.online All rights reserved.
-            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">津ICP备2024026970号-1</a>
-            请勿上传违反中国大陆和香港法律的图片，违者后果自负。
+            MIT License © 2026
+            <a href="https://github.com/Jim-purch/put-watermark-web" target="_blank" rel="noopener noreferrer">put-watermark-web</a>
+            · Open-Source Client-Side Toolbox
           </small>
         </div>
       </footer>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">
+  <rect x="8" y="8" width="344" height="104" rx="14" fill="none" stroke="#dc2626" stroke-width="6" />
+  <rect x="18" y="18" width="324" height="84" rx="8" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="8 5" />
+  <text x="180" y="69" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="36" font-weight="800" letter-spacing="6" fill="#dc2626">CONFIDENTIAL</text>
+</svg>

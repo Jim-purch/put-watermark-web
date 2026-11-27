@@ -1,87 +1,130 @@
-# 批量图片浮水印工具 · TMT Waterlogo
+# Privacy-First Watermark Studio (`put-watermark-web`)
 
-一个纯前端的批量图片加水印网站。所有处理均在浏览器本地完成，不会上传图片到服务器。支持文本或图片水印、平铺或居中方式，并可一次性打包 ZIP 下载结果。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Vite](https://img.shields.io/badge/Vite-7-646CFF.svg)](https://vite.dev/)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+
+一个**纯前端、隐私优先**的批量图片水印与媒体处理工具箱。所有图片、PDF 与 CSV 处理均完全在浏览器本地（Canvas / Web APIs / `pdfjs-dist`）完成，**不上传任何文件到服务器**，开箱即用，支持静态托管与 Docker 一键部署。
+
+---
+
+## 核心功能模块
+
+### 1. 批量图片水印（Batch Watermark）
+- 支持多选本地图片（PNG / JPEG / WebP 等），实时基于首图预览水印效果
+- **文本水印**：自定义文案、预设样式、多款中英文字体、字号、字重、颜色预设、透明度、旋转角度、阴影模糊
+- **图片水印**：内置通用 SVG 预设水印，支持上传自定义 PNG / SVG 水印图，支持缩放、灰度化、透明度与旋转
+- **布局模式**：支持九宫格精确定位或全画布平铺（可调水平/垂直间距）
+- 一键打包为 ZIP 下载，保留 PNG 透明通道
+
+### 2. PDF 裁剪与多尺寸导出（PDF Converter）
+- 基于 `pdfjs-dist` 本地解析渲染 PDF，支持翻页、页码跳转、DPI 调节与滚轮围绕光标缩放、空格/右键拖拽平移
+- 交互式裁剪选框，支持自由比例或 `1:1`、`4:3`、`3:2`、`16:9`、`9:16` 及自定义比例约束
+- 离屏高分辨率选区渲染（避免整页渲染内存溢出），支持多尺寸（48px–2048px 及自定义）批量导出
+- 支持 **PNG / WEBP / JPG / 高分辨率嵌入式 SVG** 格式与可选**去除白底背景**，打包 ZIP 下载
+
+### 3. 文件提取与 URL 验证（File Extractor）
+- 本地解析 CSV 文件，自动识别表头与数据行，支持按空格智能分列与预览
+- 支持配置 URL 前缀、自定义下载行范围、ZIP 内目标目录路径以及并发下载线程数（1–10）
+- 提供**首个 URL 可用性验证**，支持批量并发拉取文件打包 ZIP 或导出文件目录清单
+
+### 4. 图片转 ICO 与画布编辑（Image to ICO Converter）
+- 支持上传常见图片格式及解析已有 `.ico` 图标文件
+- 交互式画布编辑：拖拽定位、缩放、旋转、背景颜色与透明度、圆角裁切与**一键移除纯色背景**
+- 内置常用图标尺寸预设（16px–1024px）与宽高锁定，支持导出 **ICO / PNG / JPG / WEBP**
+
+---
+
+## 技术栈
+
+- **框架**：React 19 + Vite (`rolldown-vite`)
+- **图形与文档处理**：HTML5 Canvas API、`pdfjs-dist` v5
+- **打包下载**：JSZip、`file-saver`
+- **容器化**：Docker Multi-stage Build（Node 20 Alpine → Nginx Alpine）
+
+---
 
 ## 本地开发
 
-- 安装依赖：`npm install`
-- 启动开发服务器：`npm run dev`
-- 浏览器访问：终端输出的 `http://localhost:5173/`
+```bash
+# 1. 克隆仓库
+git clone https://github.com/Jim-purch/put-watermark-web.git
+cd put-watermark-web
 
-## 使用说明
+# 2. 安装依赖
+npm install
 
-- 选择待处理的本地图片（可多选）
-- 选择水印类型：文本或图片
-- 文本水印：设置内容、字体、字号、颜色、不透明度、角度、是否平铺及间距
-- 图片水印：选择水印图片，设置缩放、不透明度、角度、是否平铺及间距
-- 预览会基于第一张图片实时展示效果
-- 点击“批量处理并下载 ZIP”即可一次性下载处理后的所有图片
+# 3. 启动开发服务器
+npm run dev
+```
 
-## 生产构建
+浏览器访问终端输出的本地地址（默认 `http://localhost:5173/`）。
 
-- 构建静态资源：`npm run build`
-- 产物目录：`dist/`
-
-## Docker 部署
-
-项目已提供 `Dockerfile`，采用多阶段构建：Node 构建前端产物，Nginx 提供静态服务。
-
-### 构建镜像
+### 生产构建与本地预览
 
 ```bash
-docker build -t tmt-waterlogo:latest .
+npm run build
+npm run preview
 ```
 
-### 运行容器
+构建产物位于 `dist/` 目录。
+
+### 自定义预设水印图
+
+项目通过 Vite 插件自动扫描 `public/` 目录中的 `.svg` 和 `.png` 文件（自动排除 `vite.svg`）并生成 `public/preset-pngs.json`。将你的水印图放入 `public/` 目录后，在开发模式下会自动刷新，构建时会自动打包生效。
+
+---
+
+## 部署指南
+
+### 静态托管（Vercel / Cloudflare Pages）
+
+该项目为纯静态单页应用，可直接导入 GitHub 仓库部署：
+
+| 配置项 | 值 |
+| --- | --- |
+| Framework Preset | `Vite` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Node Version | `20` |
+
+> 如需部署到子路径（例如 `/watermark/`），可在构建前设置 `vite.config.js` 中的 `base` 选项。
+
+### Docker Compose 部署
+
+仓库内置 `Dockerfile`（多阶段构建，Nginx 提供静态服务）与 `docker-compose.yml`：
 
 ```bash
-docker run -d --name tmt-waterlogo -p 8080:80 tmt-waterlogo:latest
+# 首次构建并后台启动（默认映射宿主机 13924 -> 容器 80）
+docker compose up -d --build
+
+# 拉取更新并重新部署
+git pull --rebase
+docker compose up -d --build
+
+# 查看运行状态与日志
+docker compose ps
+docker compose logs -f
 ```
 
-然后访问 `http://<服务器IP>:8080/` 即可使用。
+启动后访问 `http://<服务器IP>:13924/`。如需更改端口，修改 `docker-compose.yml` 中的 `ports` 映射后重新执行 `docker compose up -d --build`。
 
-### Docker Compose（可选）
+### 单独使用 Docker
 
-```yaml
-services:
-  web:
-    image: tmt-waterlogo:latest
-    build: .
-    ports:
-      - "8080:80"
-    restart: unless-stopped
+```bash
+docker build -t put-watermark-web:latest .
+docker run -d --name put-watermark-web -p 8080:80 put-watermark-web:latest
 ```
+
+---
 
 ## 注意事项
 
-- 图片处理完全在浏览器完成，浏览器内存与性能会影响处理速度，建议分批处理较大的图片集。
-- 透明 PNG 能保持透明度；JPEG 会以 92% 品质导出。
+- 所有处理均在浏览器本地完成，处理大批量高分辨率图片或高 DPI PDF 时受限于浏览器内存，建议按批次处理。
+- 透明 PNG 与 SVG 预设水印可保留完整透明通道；JPEG 默认以 92% 质量导出。
 
-Compose 文件
+---
 
-- 新增 docker-compose.yml ，内容如下：
-  - version: "3.8"
-  - services:
-    - waterlogo-web
-      - build: . （使用仓库内 Dockerfile 构建）
-      - image: waterlogo-web:latest
-      - container_name: waterlogo-web
-      - ports: 13924:80 （宿主机 13924 → 容器 Nginx 80）
-      - restart: unless-stopped
-部署命令
+## License
 
-- 首次部署
-  - git clone <repo_url> && cd tmt-waterlogo-web
-  - docker compose up -d --build
-  - 访问 http://<服务器IP>:13924/
-- 更新上线（仓库有新提交）
-  - git pull --rebase
-  - docker compose up -d --build
-- 查看状态与日志
-  - docker compose ps
-  - docker compose logs -f
-注意事项
-
-- 若 13924 被占用，修改 docker-compose.yml 中 ports 为 "<新的端口>:80" ，重新执行 docker compose up -d --build 。
-- 这是静态站点，容器内由 Nginx 提供服务；无需 Node 运行时。
-- 如需挂载到子路径（例如 /apps/waterlogo/ ），需在构建前调整 vite.config.js 的 base 值，并重新打包再部署。
+[MIT License](LICENSE) © 2026 Jim-purch
